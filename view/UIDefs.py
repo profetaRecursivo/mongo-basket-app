@@ -1,5 +1,4 @@
 from PyQt5.QtWidgets import QMessageBox
-from view.RegistrarAtletasView import RegistrarAtletasView
 
 
 def abrir_dashboard_individual():
@@ -15,9 +14,11 @@ def abrir_dashboard_equipo():
 
 
 def abrir_registrar_atletas():
-    ventana = RegistrarAtletasView()
-    ventana.show()
-    return ventana
+    QMessageBox.information(
+        None,
+        "Información",
+        "El registro de atletas está deshabilitado por ahora.",
+    )
 
 
 def abrir_registrar_entrenadores():
@@ -27,8 +28,24 @@ def abrir_registrar_entrenadores():
 
 
 UIRegistry = {
-    "dashboard_individual": lambda: ("📊 Dashboard Individual", abrir_dashboard_individual, "#4CAF50"),
-    "dashboard_por_equipo": lambda: ("👥 Dashboard por Equipo", abrir_dashboard_equipo, "#2196F3"),
-    "registrar_atleta": lambda: ("⚡ Registrar Atletas", abrir_registrar_atletas, "#FF9800"),
-    "registrar_entrenadores": lambda: ("🏀 Registrar Entrenadores", abrir_registrar_entrenadores, "#9C27B0"),
+    "dashboard_individual": lambda: (
+        "📊 Dashboard Individual",
+        abrir_dashboard_individual,
+        "#4CAF50",
+    ),
+    "dashboard_por_equipo": lambda: (
+        "👥 Dashboard por Equipo",
+        abrir_dashboard_equipo,
+        "#2196F3",
+    ),
+    "registrar_atleta": lambda: (
+        "⚡ Registrar Atletas",
+        abrir_registrar_atletas,
+        "#FF9800",
+    ),
+    "registrar_entrenadores": lambda: (
+        "🏀 Registrar Entrenadores",
+        abrir_registrar_entrenadores,
+        "#9C27B0",
+    ),
 }

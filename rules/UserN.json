@@ -1,0 +1,36 @@
+{
+  $jsonSchema: {
+    bsonType: 'object',
+    required: [
+      'user',
+      'password',
+      'roles',
+      'funciones'
+    ],
+    additionalProperties: false,
+    properties: {
+      user: {
+        bsonType: 'string',
+        minLength: 8,
+        maxLength: 100
+      },
+      password: {
+        bsonType: 'string',
+        description: 'SHA-256 hex',
+        pattern: '^[a-fA-F0-9]{64}$'
+      },
+      roles: {
+        bsonType: 'array',
+        items: {
+          bsonType: 'string'
+        }
+      },
+      funciones: {
+        bsonType: 'array',
+        items: {
+          bsonType: 'string'
+        }
+      }
+    }
+  }
+}

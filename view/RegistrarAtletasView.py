@@ -22,14 +22,11 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtGui import QFont
-from backend.database.DBManager import DBManager
-from backend.services.AtletaService import AtletaService
 
 
 class RegistrarAtletasView(QWidget):
     def __init__(self):
         super().__init__()
-        self.db = DBManager()
         self.init_ui()
 
     def init_ui(self):
@@ -184,32 +181,12 @@ class RegistrarAtletasView(QWidget):
             QMessageBox.warning(self, "Error", f"No se pudieron cargar los países: {e}")
 
     def guardar_atleta(self):
-        if not self.validar_formulario():
-            return
-
-        fecha = self.input_fecha_nac.date().toPyDate().strftime("%Y-%m-%d")
-
-        resultado = AtletaService().create_atleta(
-            nombres=self.input_nombre.text(),
-            apellidos=self.input_apellido.text(),
-            fecha_nacimiento=fecha,
-            sexo=self.combo_sexo.currentData(),
-            pais=self.combo_pais.currentData(),
-            altura=self.input_altura.value(),
-            peso_kg=self.input_peso.value(),
+        QMessageBox.information(
+            self,
+            "Información",
+            "El registro de atletas está deshabilitado por ahora.",
         )
-
-        if resultado["success"]:
-            QMessageBox.information(
-                self,
-                "✅ Éxito",
-                "Atleta registrado correctamente",
-            )
-            self.limpiar_formulario()
-        else:
-            QMessageBox.critical(
-                self, "❌ Error", f"Error al registrar:\n{resultado['error']}"
-            )
+        self.limpiar_formulario()
 
     def validar_formulario(self):
         nombre = self.input_nombre.text().strip()

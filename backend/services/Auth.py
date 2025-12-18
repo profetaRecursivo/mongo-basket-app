@@ -1,60 +1,41 @@
 from backend.database.DBManager import DBManager
-
+import hashlib
 
 class Auth:
     def __init__(self):
         self.db = DBManager()
 
+    def _hash(self, raw: str) -> str:
+        return hashlib.sha256(raw.encode('utf-8')).hexdigest()
     def login(self, username: str, password: str) -> dict:
-        session = self.db.get_session()
-        try:
-            record = session.run(
-                "MATCH (p:UserN) where p.user = $user and p.password = $pword return p",
-                user=username,
-                pword=password,
-            ).single()
-
-            if not record:
-                return {"success": False, "error": "Credenciales inválidas"}
-            user_node = record["p"]
-            self.create_session(user_node=user_node)
-            return {"success": True, "user": username}
-        finally:
-            session.close()
+        session = self.db.get_db()
+        users = session.get_collection("UserN")
+        doc = users.find_one({"user":username})
+        if not doc:
+            return {"success":False, "error":"Credenciales Invalidas"}
+        stored = doc.get("password", "")
+        hasheado = self._hash(password)
+        if stored != hasheado:
+            return {"success": False, "error":"Credenciales Invalidas"}
+        self.create_session(doc)
+        return {"success":True, "user":username}        
 
     def logout(self, user):
-        session = self.db.get_session()
-        try:
-            session.run(
-                """
-            match(u:UserN {user:$user})-[r:TIENE_SESION]->(s:Sesion)
-            set r.active = false
-            """,
-                user=user,
-            )
-        finally:
-            session.close()
+        # sesion = self.db.get_collection('Sesion')
+        # sesion.update_many({"user":user}, {"$set":{"active":False}})
+        #TODO crear la sesion en mongo xd
+        pass
 
-    def create_session(self, user_node):
-        session = self.db.get_session()
-        try:
-            session.run(
-                """
-                MATCH  (p:UserN{user:$u})
-                CREATE (s:Sesion{PID:$connection_id})
-                CREATE (p)-[:TIENE_SESION {active:true}]->(s)
-                """,
-                connection_id=self.db.get_pid(),
-                u=user_node["user"],
-            )
-        finally:
-            session.close()
+    def create_session(self, user_doc):
+        # sesiones = self.db.get_collection("Sesion")
+        # sesiones.insert_one({"PID":self.db.get_pid(), "user":user_doc["user"], "active":True})
+        pass
 
 
 if __name__ == "__main__":
     auth = Auth()
-    result = auth.login("gordon", "freeman")
+    result = auth.login("gordonfreeman", 'freeman')
     if result["success"]:
         print("se logro")
     else:
-        print("nimodo")
+        print(result["error"])

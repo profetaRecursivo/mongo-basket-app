@@ -6,23 +6,23 @@ class UIService:
         self.user = user
 
     def get_ui_ids(self) -> dict:
-        with self.db.get_session() as session:
-            try:
-                query = """
-                MATCH (u:UserN {user: $user})-[r1:TIENE_ROL]->(rol:Rol)-[r2:TIENE_FUNCION]->(f:Funcion)-[r3:TIENE_UI]->(ui:UI)
-                WHERE r1.active = true AND r2.active = true AND r3.active = true
-                RETURN collect(DISTINCT ui.nombre) as ui_list
-                """
-                
-                result = session.run(query, user=self.user)
-                record = result.single()
-                
-                if record:
-                    lista_uis = record["ui_list"]
-                    return {"success": True, "ui_ids": lista_uis}
-                else:
-                    return {"success": True, "ui_ids": []}
+        try:
+            users = self.db.get_collection("UserN")
+            uis = self.db.get_collection("UI")
+            user_doc = users.find_one({"user":self.user})
+            if not user_doc:
+                return {"success":False, "ui_ids":[], "error":"Usuario no encontrado"}
+            funciones_usuario = user_doc.get("funciones", [])
+            if not funciones_usuario:
+                return {"success":True, "ui_ids":[]}
+            visibles = []
+            for ui_doc in uis.find({}, {"_id": 0, "nombre": 1, "requerido_por_la_funcion": 1}):
+                requeridas = ui_doc.get("requerido_por_la_funcion", [])
+                if any(func in funciones_usuario for func in requeridas):
+                    visibles.append(ui_doc["nombre"])
+            return {"success":True, "ui_ids":sorted(visibles)}
+        except Exception as e:
+            return {"success":False, "ui_ids":[],"error":str(e)}
+        
 
-            except Exception as e:
-                print(f"Error en get_ui_ids: {e}")
-                return {"success": False, "ui_ids": [], "error": str(e)}
+    
